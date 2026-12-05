@@ -1,0 +1,12 @@
+# Local credentials
+config.php
+
+# User uploads (keep the folder itself)
+uploads/*
+!uploads/.gitkeep
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
