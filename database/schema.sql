@@ -1,7 +1,7 @@
+
 DROP DATABASE IF EXISTS media_tracker;
 CREATE DATABASE media_tracker CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE media_tracker;
-
 
 CREATE TABLE user (
   user_id       INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -41,7 +41,7 @@ CREATE TABLE media_item (
   description  TEXT,
   media_type   ENUM('SONG','FILM','GAME','BOOK') NOT NULL,
   release_date DATE,
-  created_by   INT UNSIGNED NULL,              -- user who added the item
+  created_by   INT UNSIGNED NULL,
   is_public    BOOLEAN NOT NULL DEFAULT TRUE,
   created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_media_type (media_type),
@@ -89,11 +89,10 @@ CREATE TABLE book (
   FOREIGN KEY (item_id) REFERENCES media_item(item_id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-
 CREATE TABLE media_genre (
   item_id  INT UNSIGNED NOT NULL,
   genre_id INT UNSIGNED NOT NULL,
-  PRIMARY KEY (item_id, genre_id)
+  PRIMARY KEY (item_id, genre_id),
   FOREIGN KEY (item_id)  REFERENCES media_item(item_id) ON DELETE CASCADE,
   FOREIGN KEY (genre_id) REFERENCES genre(genre_id)     ON DELETE CASCADE
 ) ENGINE=InnoDB;
@@ -157,7 +156,6 @@ CREATE TABLE follows (
   FOREIGN KEY (followed_id) REFERENCES user(user_id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-
 CREATE TABLE tier_list (
   list_id    INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   user_id    INT UNSIGNED NOT NULL,
@@ -168,7 +166,6 @@ CREATE TABLE tier_list (
   FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-
 CREATE TABLE tier_list_item (
   list_id    INT UNSIGNED NOT NULL,
   item_id    INT UNSIGNED NOT NULL,
@@ -178,7 +175,6 @@ CREATE TABLE tier_list_item (
   FOREIGN KEY (list_id) REFERENCES tier_list(list_id)  ON DELETE CASCADE,
   FOREIGN KEY (item_id) REFERENCES media_item(item_id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
-
 
 CREATE TABLE physical_copy (
   copy_id      INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -201,7 +197,6 @@ CREATE TABLE loan (
   FOREIGN KEY (copy_id)     REFERENCES physical_copy(copy_id) ON DELETE CASCADE,
   FOREIGN KEY (borrower_id) REFERENCES user(user_id)          ON DELETE CASCADE
 ) ENGINE=InnoDB;
-
 
 CREATE VIEW v_user_library AS
 SELECT t.user_id, t.item_id, m.title, m.media_type, t.status, t.updated_at
@@ -238,4 +233,3 @@ CREATE VIEW v_item_ratings AS
 SELECT item_id, ROUND(AVG(rating), 2) AS avg_rating, COUNT(*) AS review_count
 FROM review
 GROUP BY item_id;
-
