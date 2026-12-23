@@ -2,7 +2,7 @@ USE media_tracker;
 SET NAMES utf8mb4;
 
 -- Extra sample data: 40 more media items (IDs 6-45) plus creators, studios,
--- genres and user activity. Needs schema.sql + seed.sql imported first.
+-- genres, user activity and sample tier lists. Needs schema.sql + seed.sql first.
 -- Uses INSERT IGNORE, so running it twice does not cause errors.
 -- Figures such as runtimes, durations and page counts are approximate sample data.
 
@@ -250,6 +250,24 @@ INSERT IGNORE INTO user_tracking (user_id, item_id, status) VALUES
 (3, 10, 'finished'), (3, 11, 'finished'), (3, 14, 'finished'), (3, 15, 'finished'),
 (3, 20, 'finished'), (3, 25, 'finished'), (3, 31, 'finished'), (3, 40, 'finished'),
 (3, 45, 'finished'), (3, 24, 'in_progress'), (3, 33, 'wishlist'), (3, 34, 'wishlist');
+
+-- ---------- Tier lists ----------
+INSERT IGNORE INTO tier_list (list_id, user_id, title, is_public) VALUES
+(2, 1, 'Sci-Fi & Mind-Benders', 1),
+(3, 1, 'Finished Games', 0),
+(4, 2, 'Crime and Action Films', 1),
+(5, 2, 'Books & Songs', 1),
+(6, 3, 'Cozy and Creative Picks', 1),
+(7, 3, 'Dramas to Revisit', 0),
+(8, 2, 'Unranked Collection', 1);
+
+INSERT IGNORE INTO tier_list_item (list_id, item_id, tier_label, position) VALUES
+(2, 1, 'S', 1), (2, 8, 'S', 2), (2, 7, 'A', 1), (2, 27, 'B', 1),
+(3, 16, 'S', 1), (3, 17, 'A', 1), (3, 23, 'B', 1),
+(4, 13, 'S', 1), (4, 6, 'A', 1), (4, 1, 'A', 2), (4, 8, 'B', 1), (4, 12, 'B', 2),
+(5, 28, 'S', 1), (5, 4, 'A', 1), (5, 38, 'A', 2),
+(6, 20, 'S', 1), (6, 25, 'S', 2), (6, 11, 'A', 1), (6, 40, 'B', 1),
+(7, 10, 'S', 1), (7, 15, 'A', 1), (7, 14, 'B', 1), (7, 31, 'C', 1);
 
 -- ---------- Recommendations ----------
 INSERT IGNORE INTO recommendation (user_id, item_id, score) VALUES
