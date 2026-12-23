@@ -74,7 +74,10 @@ page_header('Add New Media Item');
     .genre-tag:hover { border-color: #555; }
     .genre-tag input[type="checkbox"] { display: none; }
     .genre-tag:has(input:checked) {
-        background: #b3ff1a; color: #000; border-color: #b3ff1a; font-weight: 600;
+        background: var(--brand);
+        color: var(--btn-fg);
+        border-color: var(--brand);
+        font-weight: 600;
     }
     .genre-tag.hidden { display: none; }
 </style>
@@ -213,7 +216,8 @@ window.onload = updateGenres;
     </div>
 
     <label style="margin-top: 15px;"><span>Release Date</span>
-      <input type="date" name="release_date" value="<?= h($_POST['release_date'] ?? '') ?>" style="color-scheme: dark; width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); outline: none; font-family: inherit;">
+      <input type="date" name="release_date" value="<?= h($_POST['release_date'] ?? '') ?>"
+        style="color-scheme: inherit; width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); outline: none; font-family: inherit;">
     </label>
 
     <label><span>Description</span>
