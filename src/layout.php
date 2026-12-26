@@ -29,7 +29,8 @@ function page_header(string $title): void {
     <a class="link <?= in_array($current, $homePages, true) ? 'active' : '' ?>" href="index.php">Browse</a>
     <a class="link <?= in_array($current, $tierPages, true) ? 'active' : '' ?>" href="tierlists.php">Tier Lists</a>
     <a class="link <?= $current === 'add_item.php' ? 'active' : '' ?>" href="add_item.php">Add Item</a>
-    <a class="link <?= in_array($current, ['creators.php', 'studios.php'], true) ? 'active' : '' ?>" href="creators.php">Creators</a>
+        <a class="link <?= $current === 'loans.php' ? 'active' : '' ?>" href="loans.php">Loans</a>
+    <a class="link <?= in_array($current, ['creators.php', 'studios.php'], true) ? 'active' : '' ?>" href="creators.php">Creators</a>>>>>>>> main
     <span class="spacer"></span>
     <button type="button" class="theme-toggle" id="themeToggle" title="Switch dark / light" aria-label="Switch dark / light theme"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 010 18z" fill="currentColor"/></svg></button>
     <?php if (current_user_id() !== null): ?>
