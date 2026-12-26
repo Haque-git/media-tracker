@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../src/db.php';
 require_once __DIR__ . '/../src/layout.php';
+require_once __DIR__ . '/../src/catalog.php';   // Media Catalog feature
 
 const STATUSES = ['wishlist' => 'Wishlist', 'in_progress' => 'In progress',
                   'finished' => 'Finished', 'abandoned' => 'Abandoned'];
@@ -10,9 +11,10 @@ $uid    = current_user_id() ?? 0;
 
 // An item is visible if it is public or the viewer created it.
 $stmt = db()->prepare(
-    'SELECT item_id, title, description, media_type, release_date
-     FROM media_item
-     WHERE item_id = :id AND (is_public = 1 OR created_by = :uid)'
+    'SELECT m.item_id, m.title, m.description, m.media_type, m.release_date, m.created_by, u.username AS added_by
+     FROM media_item m
+     LEFT JOIN user u ON u.user_id = m.created_by
+     WHERE m.item_id = :id AND (m.is_public = 1 OR m.created_by = :uid)'
 );
 $stmt->execute(['id' => $itemId, 'uid' => $uid]);
 $item = $stmt->fetch();
@@ -28,6 +30,19 @@ if (!$item) {
 // Handle form posts (status, review, delete review). Only logged-in users may post.
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $uid) {
     $action = $_POST['action'] ?? 'status';
+
+    // Only the user who added the item may delete it (checked here, not just by hiding the button).
+    if ($action === 'delete_item') {
+        if ((int)$item['created_by'] !== $uid) {
+            http_response_code(403);
+            exit('You cannot delete this item.');
+        }
+        db()->prepare('DELETE FROM media_item WHERE item_id = :i AND created_by = :u')
+            ->execute(['i' => $itemId, 'u' => $uid]);
+        flash('Item deleted.');
+        header('Location: index.php');
+        exit;
+    }
 
     if ($action === 'status') {
         $status = $_POST['status'] ?? '';
@@ -99,13 +114,34 @@ if ($uid) {
 
 page_header($item['title']);
 ?>
+<style>
+.item-hero .banner.cover-banner { position: relative; overflow: hidden; height: 380px; padding: 0; }
+.cover-banner img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cover-blur { object-fit: cover; filter: blur(24px) brightness(.7); transform: scale(1.15); }
+.cover-full { object-fit: contain; padding: 14px; }
+</style>
 <div class="card item-hero type-<?= h($item['media_type']) ?>">
-  <div class="banner"><?= type_icon($item['media_type']) ?></div>
+  <?php
+    $pic = db()->prepare('SELECT file_path FROM media_photo WHERE item_id = :i AND is_cover = 1 ORDER BY photo_id LIMIT 1');
+    $pic->execute(['i' => $itemId]);
+    $cover = $pic->fetchColumn();
+  ?>
+  <?php if ($cover && photo_exists($cover)): ?>
+    <!-- The whole picture is shown; a blurred copy fills the space around it. -->
+    <div class="banner cover-banner">
+      <img class="cover-blur" src="<?= h(photo_src($cover)) ?>" alt="">
+      <img class="cover-full" src="<?= h(photo_src($cover)) ?>" alt="<?= h($item['title']) ?>">
+    </div>
+  <?php else: ?>
+    <div class="banner"><?= type_icon($item['media_type']) ?></div>
+  <?php endif; ?>
   <div class="content">
     <span class="badge"><?= h($item['media_type']) ?></span>
     <h1><?= h($item['title']) ?></h1>
     <p class="muted"><?= $item['release_date'] ? 'Released ' . h($item['release_date']) : '' ?></p>
+    <p class="muted">Added by <?= h($item['added_by'] ?? 'a removed user') ?></p>
     <p><?= h($item['description']) ?></p>
+    <?php show_item_catalog_details($itemId, $item['media_type']); ?>
     <p class="rating-summary">
       <?php if ((int)$ratingInfo['review_count'] > 0): ?>
         <span class="rating-big">&#9733; <?= h($ratingInfo['avg_rating']) ?></span>
@@ -135,6 +171,13 @@ page_header($item['title']);
     <?php endif; ?>
   </div>
 </div>
+
+<?php if ($uid && (int)$item['created_by'] === $uid): ?>
+  <form method="post" onsubmit="return confirm('Delete this item for everyone? Its reviews, tracking and tier list entries will be removed too.');">
+    <input type="hidden" name="action" value="delete_item">
+    <button type="submit" class="danger sm">Delete this item</button>
+  </form>
+<?php endif; ?>
 
 <h2>Reviews</h2>
 <?php if ($uid): ?>
